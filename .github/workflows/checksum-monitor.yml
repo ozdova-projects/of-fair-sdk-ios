@@ -1,0 +1,66 @@
+# Public checksum monitor for maven.of-fair.com (ADR-0017 §4). Authored and tested in the SDK's
+# source repository; copied here by the product owner. No secrets: only github.token.
+name: Checksum monitor
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+    inputs:
+      seed_mismatch:
+        description: 'Test the alert: flip the expected hash of the first canary entry'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'release-log/**'
+
+permissions: {}
+
+concurrency:
+  group: checksum-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Compare the release log with the public host
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check
+        env:
+          SEED_MISMATCH: ${{ inputs.seed_mismatch }}
+        run: |
+          seed=''
+          if [ "$SEED_MISMATCH" = true ]; then seed=--seed-mismatch; fi
+          bash bin/check-release-log.sh check --results "$RUNNER_TEMP/results" $seed
+      - name: Open or update the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MONITOR_OWNER_LOGIN: ${{ vars.MONITOR_OWNER_LOGIN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash bin/check-release-log.sh report "$RUNNER_TEMP/results"
+
+  keepalive:
+    name: Keep the schedule enabled
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      # Best effort against GitHub's 60-day disable; the watchdog in the source repository is the
+      # guarantee.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/checksum-monitor.yml/enable"
