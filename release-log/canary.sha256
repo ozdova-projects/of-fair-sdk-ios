@@ -59,3 +59,5 @@ b206c9e7d1f38807e79b51adb6569050a9b311d00e942b2d4d891a7d68ca3b5e  canary-lock-te
 40edad4026b11c9381f84170b25d1e68c1148f5a7d8c513912a99b5f8d45e71f  canary-lock-test/com/of-fair/offerwall/0.0.0-canary.1/offerwall-0.0.0-canary.1.pom.sha256.asc
 389f13f8261ec3cdb0f17e2c65ce79d860ccbff71d60fef91eeec958a3146933  canary-lock-test/com/of-fair/offerwall/0.0.0-canary.1/offerwall-0.0.0-canary.1.pom.sha512
 582bdca8093a4af8ccc548d16abedbeb1167b68b2877c924e90118cb561b6ab9  canary-lock-test/com/of-fair/offerwall/0.0.0-canary.1/offerwall-0.0.0-canary.1.pom.sha512.asc
+# canary probe 2026-12-23T16:25:00Z
+40dbe36fd2ae7eae899e3454c37177e95afa63a00306af4e41eb03d447709988  canary-lock-test/probe/probe-20261223T162459Z.txt
